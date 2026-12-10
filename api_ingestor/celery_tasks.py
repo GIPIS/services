@@ -1,8 +1,11 @@
+import os
+
 from celery import Celery
 from celery.schedules import crontab
 from services.db_handler import DBHandler
 from services.task_config import TASKS
 from services.csv_export_service import CSVExportService
+from services.geonetwork_sync_service import GeoNetworkSyncService
 
 app = Celery('tasks', broker='redis://cache:6379/0', backend='redis://cache:6379/0')
 
@@ -53,10 +56,26 @@ app.conf.beat_schedule = {
 def monthly_csv_export(self, year: int = None, month: int = None):
     try:
         results = CSVExportService.generate_all_platforms(year=year, month=month)
-        return {"status": "success", "files_generated": len(results), "paths": results}
     except Exception as exc:
         print(f"❌ Error en exportación mensual: {exc}")
         raise self.retry(exc=exc, countdown=300)
+    # Con los archivos nuevos en disco, actualizar las fichas de GeoNetwork.
+    # Va aparte para que un problema de GeoNetwork no reintente la exportación.
+    if os.environ.get("GN_USER"):
+        geonetwork_sync.apply_async(countdown=60)
+    return {"status": "success", "files_generated": len(results), "paths": results}
+
+
+@app.task(bind=True, name="celery_tasks.geonetwork_sync",
+          max_retries=3, default_retry_delay=900)
+def geonetwork_sync(self, solo: str = None):
+    """Actualiza en GeoNetwork los enlaces a los exports mensuales y el período de cada ficha."""
+    try:
+        actualizadas = GeoNetworkSyncService.sync_all(solo=solo)
+        return {"status": "success", "fichas": actualizadas}
+    except Exception as exc:
+        print(f"❌ Error sincronizando GeoNetwork: {exc}")
+        raise self.retry(exc=exc)
 
 app.conf.beat_schedule["monthly_csv_export"] = {
     "task":     "celery_tasks.monthly_csv_export",
