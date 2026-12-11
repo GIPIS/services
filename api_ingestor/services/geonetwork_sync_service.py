@@ -533,8 +533,12 @@ class GeoNetworkSyncService:
         return creadas
 
     @staticmethod
-    def sync_all(dry_run: bool = False, solo: str | None = None) -> list[str]:
-        """Actualiza enlaces de descarga y período de todas las fichas (o solo de una)."""
+    def sync_all(dry_run: bool = False, solo: str | None = None, publicar: bool = False) -> list[str]:
+        """Actualiza enlaces de descarga y período de todas las fichas (o solo de una).
+
+        publicar=True además las publica (visibles para todos). La tarea mensual no lo usa,
+        así no vuelve a publicar una ficha que alguien haya ocultado a propósito.
+        """
         gn = GeoNetworkClient()
         conn = psycopg2.connect(**DB_CONFIG)
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -568,6 +572,9 @@ class GeoNetworkSyncService:
                         print(f"🧪 {resumen} (no se subió; ver {WORK_DIR / (slug + '.xml')})")
                         continue
                     gn.put_xml(nuevo, uuid_processing="OVERWRITE")
+                    if publicar:
+                        gn.publish(cfg["uuid"])
+                        resumen += ", publicada"
                     print(f"✅ {resumen}")
                     actualizadas.append(slug)
                 except Exception as exc:
@@ -583,8 +590,10 @@ if __name__ == "__main__":
     ap.add_argument("--solo", help="slug de una sola plataforma (ej. boya_cidmar_2)")
     ap.add_argument("--crear-fichas", action="store_true",
                     help="crea las fichas que faltan (EMAC CMD1, predicción de marea)")
+    ap.add_argument("--publicar", action="store_true",
+                    help="además de actualizar, publica las fichas (visibles para todos)")
     a = ap.parse_args()
     if a.crear_fichas:
         GeoNetworkSyncService.crear_fichas(dry_run=a.dry_run, solo=a.solo)
     else:
-        GeoNetworkSyncService.sync_all(dry_run=a.dry_run, solo=a.solo)
+        GeoNetworkSyncService.sync_all(dry_run=a.dry_run, solo=a.solo, publicar=a.publicar)
