@@ -379,7 +379,8 @@ def actualizar_descargas(root: ET.Element, slug: str, nombre: str,
     for e in exports:
         url = f"{PUBLIC_BASE_URL}/api/exports/download/{slug}/{e['year']}/{e['path'].name}"
         fmt = e["fmt"].upper()
-        etiqueta = f"{nombre} - {MESES[e['month'] - 1]} {e['year']} ({fmt})"
+        # Año-mes adelante: la vista clásica de GeoNetwork ordena las descargas por nombre.
+        etiqueta = f"{nombre} - {e['year']}-{e['month']:02d} {MESES[e['month'] - 1]} ({fmt})"
         # El Datahub muestra la descripción como título del enlace: que empiece por el mes.
         mes = f"{MESES[e['month'] - 1]} {e['year']}"
         desc = (f"{mes} - CSV: una fila por valor (variable, unidad, valor, quality_flag)"
