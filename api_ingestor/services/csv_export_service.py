@@ -117,12 +117,10 @@ class CSVExportService:
             unit_d, value_d = _to_display(variable, unit, value)
             display_rows.append((ts, variable, unit_d, value_d, qf, qfd, pl))
 
+        # CSV plano, sin líneas de comentario: así lo leen el Datahub (vista previa),
+        # Excel y pandas sin opciones extra. La plataforma y el período ya están en
+        # el nombre del archivo y en la ficha de GeoNetwork; el TXT conserva su encabezado.
         with open(filepath, "w", newline="", encoding="utf-8") as fh:
-            fh.write(f"# Plataforma: {platform_name}\n")
-            fh.write(f"# Tipo: {platform_type}\n")
-            fh.write(f"# Período: {period_start.strftime('%Y-%m-%d')} / {datetime(year, month, last_day).strftime('%Y-%m-%d')}\n")
-            fh.write(f"# Generado: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC\n")
-            fh.write(f"# Registros: {len(display_rows)}\n")
             writer = csv.writer(fh)
             writer.writerow(CSV_HEADER)
             writer.writerows(display_rows)

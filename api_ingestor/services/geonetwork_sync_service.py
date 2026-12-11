@@ -376,12 +376,12 @@ def actualizar_descargas(root: ET.Element, slug: str, nombre: str,
         url = f"{PUBLIC_BASE_URL}/api/exports/download/{slug}/{e['year']}/{e['path'].name}"
         fmt = e["fmt"].upper()
         etiqueta = f"{nombre} - {MESES[e['month'] - 1]} {e['year']} ({fmt})"
-        desc = ("Export mensual OOGSJ en formato largo: una fila por valor, con "
-                "variable, unidad, valor, quality_flag y nivel de procesamiento."
+        # El Datahub muestra la descripción como título del enlace: que empiece por el mes.
+        mes = f"{MESES[e['month'] - 1]} {e['year']}"
+        desc = (f"{mes} - CSV: una fila por valor (variable, unidad, valor, quality_flag)"
                 if fmt == "CSV" else
-                "Export mensual OOGSJ en formato ancho: una fila por horario y una columna "
-                "por variable, separado por tabulaciones, valores ausentes como NaN.")
-        dto.append(_link(url, etiqueta, desc + " Horarios según la fuente de la estación."))
+                f"{mes} - TXT: una fila por horario, una columna por variable (TAB)")
+        dto.append(_link(url, etiqueta, desc))
     # transferOptions va después de distributionFormat / distributor
     hijos = list(dist)
     pos = 0
