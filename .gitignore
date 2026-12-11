@@ -46,6 +46,7 @@ data/
 
 # 📦 Exports generados (artefactos, no van al repo)
 api_ingestor/exports/
+/exports/
 # *.json
 *.xml
 *.rdf
