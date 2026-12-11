@@ -235,7 +235,11 @@ def _link(url: str, nombre: str, descripcion: str) -> ET.Element:
 # ─────────────────────────────────────────────────────────────────────────────
 
 def listar_exports(slug: str) -> list[dict]:
-    """Exports del slug, del mes más reciente al más viejo (CSV antes que TXT)."""
+    """Exports del slug en orden cronológico (del mes más viejo al más nuevo; CSV antes que TXT).
+
+    El Datahub agrupa las descargas por formato (todos los CSV, después los TXT) y dentro
+    de cada formato respeta este orden.
+    """
     base = EXPORT_DIR / slug
     files = []
     if base.is_dir():
@@ -244,7 +248,7 @@ def listar_exports(slug: str) -> list[dict]:
             if f.is_file() and m:
                 files.append({"year": int(m.group(1)), "month": int(m.group(2)),
                               "fmt": m.group(3).lower(), "path": f})
-    files.sort(key=lambda d: (-d["year"], -d["month"], d["fmt"]))
+    files.sort(key=lambda d: (d["year"], d["month"], d["fmt"]))
     return files
 
 
@@ -313,7 +317,7 @@ class GeoNetworkClient:
             params["group"] = group
         r = self.s.put(f"{self.api}/records", params=params, data=xml_text.encode("utf-8"),
                        headers={"Content-Type": "application/xml",
-                                "Accept": "application/json"}, timeout=120)
+                                "Accept": "application/json"}, timeout=300)
         if r.status_code >= 400:
             raise RuntimeError(f"GeoNetwork rechazó la ficha ({r.status_code}): {r.text[:500]}")
         report = r.json()
@@ -323,7 +327,7 @@ class GeoNetworkClient:
         return report
 
     def publish(self, uuid_: str) -> None:
-        r = self.s.put(f"{self.api}/records/{uuid_}/publish", timeout=60)
+        r = self.s.put(f"{self.api}/records/{uuid_}/publish", timeout=300)
         if r.status_code >= 400:
             raise RuntimeError(f"No se pudo publicar {uuid_} ({r.status_code}): {r.text[:300]}")
 
