@@ -47,6 +47,9 @@ data/
 # 📦 Exports generados (artefactos, no van al repo)
 api_ingestor/exports/
 /exports/
+
+# 🔒 Adjuntos privados del Área técnica (nunca al repo)
+web_app/private_uploads/
 # *.json
 *.xml
 *.rdf

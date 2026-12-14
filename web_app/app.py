@@ -18,6 +18,7 @@ from blueprints.exports_bp    import exports_bp
 from blueprints.emac_cmd0_bp  import emac_cmd0_bp
 from blueprints.emac_cmd1_bp  import emac_cmd1_bp
 from blueprints.users_bp      import users_bp
+from blueprints.tecnica_bp    import tecnica_bp
 
 SWAGGER_CONFIG = {
     "title": "OOGSJ API",
@@ -93,6 +94,7 @@ def create_app() -> Flask:
     app.register_blueprint(emac_cmd0_bp)
     app.register_blueprint(emac_cmd1_bp)
     app.register_blueprint(users_bp)
+    app.register_blueprint(tecnica_bp)
 
     return app
 

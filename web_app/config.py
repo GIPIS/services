@@ -23,6 +23,20 @@ MAX_UPLOAD_BYTES = 50 * 1024 * 1024  # 50 MB
 
 Path(UPLOAD_FOLDER).mkdir(parents=True, exist_ok=True)
 
+# ── Área técnica (adjuntos privados) ───────────────────────
+# Carpeta distinta de UPLOAD_FOLDER: esa se publica en /files/, esta no la sirve
+# ninguna ruta pública; los archivos solo salen por /api/tecnica con rol master.
+PRIVATE_FOLDER        = os.getenv("PRIVATE_FOLDER", "/app/private_uploads")
+PRIVATE_MAX_BYTES     = 50 * 1024 * 1024  # 50 MB por archivo
+PRIVATE_ALLOWED_EXT   = {
+    "pdf", "txt", "csv", "md", "json", "xml",
+    "doc", "docx", "xls", "xlsx", "ods", "odt", "ppt", "pptx",
+    "png", "jpg", "jpeg", "gif", "webp",
+    "zip", "7z", "gz", "tar",
+}
+
+Path(PRIVATE_FOLDER).mkdir(parents=True, exist_ok=True)
+
 # ── Exports ────────────────────────────────────────────────
 EXPORTS_FOLDER = os.getenv("EXPORT_DIR", "/app/exports")
 Path(EXPORTS_FOLDER).mkdir(parents=True, exist_ok=True)

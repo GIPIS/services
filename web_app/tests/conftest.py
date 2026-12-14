@@ -18,6 +18,7 @@ if str(WEB_APP_DIR) not in sys.path:
 _TMP_ROOT = tempfile.mkdtemp(prefix="oogsj_webapp_tests_")
 os.environ.setdefault("UPLOAD_FOLDER", os.path.join(_TMP_ROOT, "uploads"))
 os.environ.setdefault("EXPORT_DIR", os.path.join(_TMP_ROOT, "exports"))
+os.environ.setdefault("PRIVATE_FOLDER", os.path.join(_TMP_ROOT, "private_uploads"))
 os.environ.setdefault("POSTGRES_DB", "test_db")
 os.environ.setdefault("POSTGRES_USER", "test_user")
 os.environ.setdefault("POSTGRES_PASSWORD", "test_pass")

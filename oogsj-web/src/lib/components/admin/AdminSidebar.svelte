@@ -70,6 +70,13 @@
       >
         <span class="nav-icon">👥</span> Usuarios
       </a>
+      <a
+        href="/admin/tecnica"
+        class="nav-item"
+        class:activo={currentPath.startsWith('/admin/tecnica')}
+      >
+        <span class="nav-icon">🔒</span> Área técnica
+      </a>
     {/if}
 
     <div class="nav-divider"></div>
